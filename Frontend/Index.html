@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Trading 212 Dashboard</title>
+</head>
+<body>
+  <h2>Trading 212 Dashboard</h2>
+  <input type="text" id="apiKey" placeholder="Enter your API key" style="width:300px;">
+  <button onclick="getData()">Get Data</button>
+  <div id="result"></div>
+  <script>
+    function getData() {
+      const apiKey = document.getElementById('apiKey').value;
+      if (!apiKey) {
+        document.getElementById('result').innerText = "Please enter your API key.";
+        return;
+      }
+      document.getElementById('result').innerText = "Loading...";
+
+      // Get summary (profit/loss and open positions)
+      fetch('http://localhost:3001/api/summary', {
+        headers: { 'Authorization': apiKey }
+      })
+      .then(res => res.json())
+      .then(summary => {
+        if (summary.error) throw new Error(summary.error);
+        let html = `<b>Total Profit/Loss:</b> ${summary.totalProfitLoss}<br><b>Open Positions:</b><pre>${JSON.stringify(summary.openPositions, null, 2)}</pre>`;
+        document.getElementById('result').innerHTML = html;
+
+        // Get recent trades
+        return fetch('http://localhost:3001/api/trades', {
+          headers: { 'Authorization': apiKey }
+        });
+      })
+      .then(res => res.json())
+      .then(trades => {
+        if (trades.error) throw new Error(trades.error);
+        document.getElementById('result').innerHTML += `<b>Recent Trades:</b><pre>${JSON.stringify(trades, null, 2)}</pre>`;
+      })
+      .catch(err => {
+        document.getElementById('result').innerText = "Error: " + err.message;
+      });
+    }
+  </script>
+</body>
+</html>
+
+
